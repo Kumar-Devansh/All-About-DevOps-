@@ -1,0 +1,24 @@
+# Stage-1 (Where we have a slim image witl linux distribution)
+
+FROM pyhton:3.9-slim AS builder 
+
+WORKDIR /app
+
+COPY . . 
+
+RUN pip install -r requirement.txt --target=/app/deps
+
+# stage-2 (where we will have just the code and the code dependencies without linux distribution)
+
+FROM gcr.io/google-appengine/python
+
+WORKDIR /app
+
+COPY --from=builder /app/deps /app/deps
+COPY --from=builder /app .
+
+ENV PYTHONPATH="/app/deps"
+
+EXPOSE 80 
+
+CMD ["python","run.py"] //isme se python remove bhi kr sakte hain khyunki uper hamne pyhton path diya hau hai.

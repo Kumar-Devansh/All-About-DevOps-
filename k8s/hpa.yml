@@ -1,0 +1,38 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+
+metadata:
+  name: online-shop-hpa
+  namespace: online-shop
+
+spec:
+  scaleTargetref:
+    kind: Deployment
+    apiversion: apps/v1
+    name: online-shop-deployment
+
+  minReplicas: 1
+  maxReplicas: 4
+
+
+  metrices:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 2
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
+~
