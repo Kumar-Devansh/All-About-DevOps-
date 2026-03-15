@@ -1,0 +1,61 @@
+pipeline {
+    
+    agent any;
+    
+    stages{
+        stage("code Clone"){
+            steps{
+                git url: "https://github.com/LondheShubham153/two-tier-flask-app.git", branch: "master"
+            }
+        }
+        stage("Build"){
+            steps{
+                sh "docker build -t two-tier-flask-app ."
+            }
+        }
+        stage("Push to docker hub"){
+            steps{
+                withCredentials([usernamePassword(
+                    credentialsId: "DockerHubCreds",
+                    passwordVariable: "DockerHubPass",
+                    usernameVariable: "DockerHubUser"
+                    )]){
+                        
+                        sh "docker login -u ${env.DockerHubUser} -p ${env.DockerHubPass}"
+                        sh "docker image tag two-tier-flask-app ${env.DockerHubUser}/two-tier-flask-app"
+                        sh "docker push ${env.DockerHubUser}/two-tier-flask-app:latest "
+                    
+                }
+            }
+        }
+        stage("Test"){
+            steps{
+                echo "Developer / Tester test likh k dega..."
+            }
+        }
+        stage("Deploy"){
+            steps{
+                sh "docker compose up -d"
+            }
+        }
+}
+
+post{
+    success{
+        script{
+            emailext from: 'dev.coding.world.aim.01@gmail.com',
+            to: 'devanshup1312@gmail.com',
+            body: 'Build Successful for demo cicd',
+            subject: 'build successful for demo CICD APP.... ThankYOU'
+        }
+    }
+    failure {
+        script{
+            emailext from: 'dev.coding.world.aim.01@gmail.com',
+            to: 'dev.coding.world.aim.01@gmail.com',
+            body: 'Build failed for demo cicd',
+            subject: 'build failed for demo CICD APP.... ThankYOU'
+        }
+    }
+}
+}
